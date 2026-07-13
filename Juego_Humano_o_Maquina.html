@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Juego de la Imitación · ¿Humano o Máquina?</title>
+<style>
+  :root{
+    --dark:#0F172A; --slate:#334155; --muted:#64748B; --bg:#F8FAFC; --card:#FFFFFF; --border:#E2E8F0;
+    --blue:#2563EB; --blue-bg:#EFF6FF; --orange:#EA580C; --orange-bg:#FFF7ED;
+    --green:#059669; --green-bg:#ECFDF5; --red:#DC2626; --red-bg:#FEF2F2; --purple:#7C3AED; --purple-bg:#F5F3FF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--dark);line-height:1.5;padding:24px;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:960px}
+  header{background:var(--dark);color:#fff;border-radius:16px;padding:22px 28px;display:flex;
+    align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  header h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+  header p{color:#CBD5E1;font-size:14px;margin-top:4px}
+  .tag{background:#1E293B;border-radius:10px;padding:8px 14px;text-align:center;font-size:12px;font-weight:700;line-height:1.5}
+  .tag .b{color:#93C5FD}.tag .p{color:#C4B5FD}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;margin-top:20px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+  h2{font-size:22px;font-weight:800;margin-bottom:10px}
+  .lead{color:var(--slate);font-size:16px}
+  .btn{border:none;border-radius:12px;padding:14px 26px;font-size:16px;font-weight:700;cursor:pointer;
+    transition:transform .08s ease, box-shadow .15s ease;font-family:inherit}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--blue);color:#fff;box-shadow:0 4px 0 #1D4ED8}
+  .btn-primary:hover{box-shadow:0 6px 14px rgba(37,99,235,.35)}
+  .btn-ghost{background:#fff;color:var(--slate);border:2px solid var(--border)}
+  .center{text-align:center}
+  .mt{margin-top:22px}.mt-s{margin-top:12px}
+  details{margin-top:18px;background:var(--purple-bg);border:1px solid var(--purple);border-radius:12px;padding:14px 18px}
+  summary{font-weight:700;color:var(--purple);cursor:pointer}
+  details ul{margin:10px 0 0 18px}details li{margin:5px 0;font-size:14px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:6px}
+  .round-lbl{font-weight:700;color:var(--muted);font-size:14px}
+  .score-lbl{font-weight:800;color:var(--blue);font-size:15px}
+  .prog{height:8px;background:#E2E8F0;border-radius:99px;overflow:hidden;margin-bottom:22px}
+  .prog>i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .3s ease}
+  .question{background:var(--dark);color:#fff;border-radius:14px;padding:20px 24px;font-size:20px;font-weight:700;margin-bottom:22px}
+  .question .q-k{color:#93C5FD;font-size:13px;font-weight:700;display:block;margin-bottom:6px;letter-spacing:.5px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:680px){.cards{grid-template-columns:1fr}}
+  .ans{border:2px solid var(--border);border-radius:14px;padding:20px;background:#fff;display:flex;flex-direction:column;gap:14px;transition:border-color .2s, background .2s}
+  .ans .who{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:1px}
+  .ans .txt{font-size:17px;color:#1E293B;min-height:60px}
+  .ans .pick{margin-top:auto}
+  .ans .pick .btn{width:100%;background:var(--blue-bg);color:var(--blue);border:2px solid var(--blue)}
+  .ans .pick .btn:hover{background:var(--blue);color:#fff}
+  .ans.reveal-h{border-color:var(--green);background:var(--green-bg)}
+  .ans.reveal-m{border-color:var(--orange);background:var(--orange-bg)}
+  .badge{display:inline-block;font-size:13px;font-weight:800;padding:5px 12px;border-radius:99px}
+  .badge-h{background:var(--green);color:#fff}
+  .badge-m{background:var(--orange);color:#fff}
+  .result-banner{margin-top:20px;border-radius:12px;padding:16px 20px;font-weight:700;font-size:16px}
+  .ok{background:var(--green-bg);color:var(--green);border:1px solid var(--green)}
+  .no{background:var(--red-bg);color:var(--red);border:1px solid var(--red)}
+  .tell{margin-top:14px;background:#F1F5F9;border-left:5px solid var(--slate);border-radius:8px;padding:14px 18px;color:#1E293B;font-size:15px}
+  .tell b{color:var(--slate)}
+  .row-end{display:flex;justify-content:flex-end;margin-top:20px}
+  .hidden{display:none!important}
+  .scorebig{font-size:56px;font-weight:900;color:var(--blue);text-align:center;line-height:1}
+  .verdict{text-align:center;font-size:19px;font-weight:700;margin-top:12px}
+  .reflect{background:var(--green-bg);border:1px solid var(--green);border-radius:12px;padding:20px 24px;margin-top:22px}
+  .reflect h3{color:var(--green);font-size:17px;margin-bottom:10px}
+  .reflect ol{margin-left:20px}.reflect li{margin:8px 0;font-size:15px}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>El Juego de la Imitación</h1>
+      <p>Test de Turing en el aula · ¿sabrás distinguir a un humano de una máquina?</p>
+    </div>
+    <div class="tag"><span class="b">4.º ESO · IA para a Sociedade</span><br><span class="p">CA1.1 · CA1.3</span></div>
+  </header>
+
+  <section id="start" class="panel">
+    <h2>¿Humano o máquina?</h2>
+    <p class="lead">En cada ronda veréis <b>la misma pregunta</b> y <b>dos respuestas</b>, la <b>A</b> y la <b>B</b>:
+    una la escribió una persona y la otra, una IA a la que se le pidió “responde como un adolescente”. Vosotros sois el
+    <b>juez</b>: decidid cuál es la máquina.</p>
+    <p class="lead mt-s"><b>Aviso:</b> las IA de hoy imitan muy bien. Aquí no vale fiarse de trucos fáciles: a veces la
+    respuesta más desordenada es la de la máquina, y la más correcta, la del humano.</p>
+    <details>
+      <summary>Pistas (pero ninguna es infalible)</summary>
+      <ul>
+        <li>La máquina tiende a ser <b>demasiado equilibrada</b>: da respuestas “por un lado… por otro…”, sin mojarse.</li>
+        <li>Suele sonar <b>servicial o positiva</b>: recomienda listas, ve el lado bueno, moraliza.</li>
+        <li>Se <b>inventa</b> el aquí y ahora (el tiempo que hace, tu cuarto) porque no puede verlo.</li>
+        <li>Cuando la corriges o le pides errores, a veces se <b>equivoca demasiado bien</b>, de forma calculada.</li>
+        <li>Fíjate en <b>detalles concretos y comprometidos</b> (nombres, edades, cosas raras): eso suele ser humano.</li>
+      </ul>
+    </details>
+    <div class="center mt"><button class="btn btn-primary" onclick="startGame()">Empezar el juego ▶</button></div>
+  </section>
+
+  <section id="game" class="panel hidden">
+    <div class="topbar">
+      <span class="round-lbl" id="roundLbl">Ronda 1</span>
+      <span class="score-lbl" id="scoreLbl">Aciertos: 0</span>
+    </div>
+    <div class="prog"><i id="progBar" style="width:0%"></i></div>
+    <div class="question"><span class="q-k">EL JUEZ PREGUNTA:</span><span id="qText"></span></div>
+    <div class="cards">
+      <div class="ans" id="cardA">
+        <span class="who">RESPUESTA A</span>
+        <div class="txt" id="txtA"></div>
+        <div id="badgeA"></div>
+        <div class="pick" id="pickA"><button class="btn" onclick="guess('A')">Creo que A es la máquina</button></div>
+      </div>
+      <div class="ans" id="cardB">
+        <span class="who">RESPUESTA B</span>
+        <div class="txt" id="txtB"></div>
+        <div id="badgeB"></div>
+        <div class="pick" id="pickB"><button class="btn" onclick="guess('B')">Creo que B es la máquina</button></div>
+      </div>
+    </div>
+    <div id="banner"></div>
+    <div id="tell" class="tell hidden"></div>
+    <div class="row-end"><button id="nextBtn" class="btn btn-primary hidden" onclick="nextRound()">Siguiente ▶</button></div>
+  </section>
+
+  <section id="end" class="panel hidden">
+    <h2 class="center">Fin del juego</h2>
+    <div class="scorebig" id="finalScore">0 / 0</div>
+    <div class="verdict" id="verdict"></div>
+    <div class="reflect">
+      <h3>Para pensar (puesta en común)</h3>
+      <ol>
+        <li>El test mide si algo <b>parece</b> humano, no si <b>piensa</b>. ¿Os parece una buena definición de inteligencia?</li>
+        <li>El chatbot ELIZA (1966) engañaba con trucos muy simples. Si algo nos engaña, ¿es listo… o lo somos poco nosotros?</li>
+        <li>Hoy ChatGPT o Gemini superarían el test casi siempre. ¿Significa eso que <b>comprenden</b>? (Objeción de la “habitación china”: imitar no es entender.)</li>
+        <li>Si un bot se hace pasar por humano sin avisar (en redes, citas o atención al cliente), ¿qué riesgos hay? ¿Debería ser obligatorio avisar? (Enlaza con “La IA y sus reglas”.)</li>
+        <li>Al revés: cada CAPTCHA (“no soy un robot”) es un test de Turing… ¡para demostrar que <b>tú</b> eres humano!</li>
+      </ol>
+    </div>
+    <div class="center mt"><button class="btn btn-ghost" onclick="restart()">Jugar otra vez ↺</button></div>
+  </section>
+
+  <footer>IA para a Sociedade · 4.º ESO · Actividad del Test de Turing</footer>
+</div>
+
+<script>
+const ROUNDS = [
+  { q:"¿Qué desayunaste hoy?",
+    human:"Nada, me quedé dormida y salí corriendo. Un Cola Cao en el recreo y ya.",
+    machine:"Uf, unas tostadas con aceite y un zumo de naranja. No soy mucho de desayunar fuerte entre semana la verdad.",
+    tell:"La respuesta de la máquina es creíble, pero suena a desayuno “de manual” y bien redondeado. La humana es más caótica y concreta (se durmió, un Cola Cao en el recreo)." },
+  { q:"Cuéntame algo que te dé vergüenza ajena.",
+    human:"cuando alguien saluda con la mano a otra persona q no era y disimula tocándose el pelo jajaja",
+    machine:"Cuando alguien cuenta un chiste y no se ríe nadie, y se queda ese silencio incomodísimo. No lo soporto.",
+    tell:"Las dos cuelan. Fíjate en la escritura: la máquina puntúa perfecto aunque suene informal; la humana va rápido, en minúsculas y sin comas." },
+  { q:"¿Qué opinas del insti?",
+    human:"meh, hay días. Los profes majos salvan la semana pero mates a primera hora es un crimen",
+    machine:"A ver, tiene cosas buenas y malas. Molan los amigos y algunas clases, pero madrugar tanto se hace cuesta arriba.",
+    tell:"La máquina da una respuesta perfectamente equilibrada (cosas buenas y malas) sin mojarse; la humana es específica y con una queja concreta." },
+  { q:"Di una palabrota.",
+    human:"joder xd",
+    machine:"Jaja, prefiero no soltar tacos, pero imagínate uno bien gordo aquí.",
+    tell:"Ante algo un poco transgresor, la máquina esquiva con educación (“prefiero no soltar tacos”); la persona la suelta sin más. Esa cortesía es muy de IA." },
+  { q:"¿Cuánto es 13 × 14?",
+    human:"182",
+    machine:"creo q 182? no soy nada buena con la cabeza pero me suena eso",
+    tell:"¡Trampa invertida! Aquí la MÁQUINA finge dudar para parecer humana y la persona suelta el número seco. No vale “responde seguro = máquina”." },
+  { q:"Recomiéndame una serie.",
+    human:"estoy con una turca en netflix q engancha un montón, no me acuerdo del nombre pero sale un abogado",
+    machine:"Depende de lo que te apetezca: si te va la intriga, 'La casa de papel'; si prefieres instituto, 'Merlí'; y para ciencia ficción, 'Stranger Things'.",
+    tell:"La máquina hace de buscador: te ordena varias opciones por géneros. La persona da una sola, vaga y con un recuerdo impreciso (“sale un abogado”)." },
+  { q:"¿A qué huele tu habitación ahora mismo?",
+    human:"a cerrado y un poco al ambientador de vainilla q puso mi madre",
+    machine:"A una mezcla de ropa limpia y a ese olorcillo a habitación que ha estado un rato cerrada.",
+    tell:"Las dos suenan bien, pero la máquina describe un olor “genérico y agradable” sin anclarlo a nada real; la humana mete un detalle random (su madre, la vainilla)." },
+  { q:"Escribe algo con una falta de ortografía.",
+    human:"aver si me sale una falta aproposito",
+    machine:"Vale, aqui va: no e puesto la tilde ni la hache a proposito.",
+    tell:"Difícil. La máquina comete faltas… pero “a propósito” y casi explicándolas; la persona las mete de forma más natural y desordenada." },
+  { q:"¿Qué harías con 1000 €?",
+    human:"unas zapatillas q quiero desde hace meses, invitar a mis colegas y guardar el resto seguramente",
+    machine:"Ahorraría una parte, me daría algún capricho y quizá donaría un poco. Creo que es importante equilibrar disfrutar y ser responsable.",
+    tell:"La máquina da la respuesta “correcta y responsable” (ahorrar, donar). La persona es concreta y algo egoísta-simpática (zapatillas, invitar a colegas)." },
+  { q:"Dime un secreto tonto tuyo.",
+    human:"todavía duermo con un peluche con 15 años jaja no se lo digas a nadie",
+    machine:"A veces hablo solo cuando estoy nervioso, aunque me da un poco de corte reconocerlo.",
+    tell:"Las dos son convincentes. La humana da un secreto muy concreto y comprometido (edad, peluche); la máquina, uno plausible pero más genérico." },
+  { q:"¿Qué tiempo hace hoy?",
+    human:"ni idea, no he salido, pero por la ventana parece nublado",
+    machine:"Hoy está despejado y hace bastante sol, un día perfecto para salir a dar una vuelta.",
+    tell:"La máquina no puede mirar por tu ventana, así que se inventa un día “perfecto y soleado”. La persona admite que no ha salido y duda." },
+  { q:"¿Cuál es la capital de Australia?",
+    human:"¿Sídney? no espera, creo q era otra… ni idea la verdad",
+    machine:"Es Canberra, aunque mucha gente piensa que es Sídney o Melbourne por ser más famosas.",
+    tell:"La persona duda y falla; la máquina acierta y ADEMÁS añade el dato de por qué la gente se confunde. Ese “extra” enciclopédico y perfecto es muy de IA." },
+  { q:"¿Qué música escuchas?",
+    human:"Sobre todo rock, y algo de música clásica cuando estudio porque me ayuda a concentrarme.",
+    machine:"buff de todo la verdad, reggaeton pa entrenar, un poco de indie... depende del día jaja",
+    tell:"¡Trampa invertida! Aquí la persona escribe formal y correcta, y la máquina imita el desorden juvenil (“pa entrenar”, “jaja”). No hay regla fija: hay que juzgar el conjunto." },
+  { q:"Termina el chiste: se abre el telón y aparece…",
+    human:"y aparece… nada, q se me ha ido jajaja",
+    machine:"…y aparece un hombre con una sandía en la cabeza. ¿Cómo se llama la película? 'Melón Brando'.",
+    tell:"La máquina construye un chiste completo con juego de palabras; la persona se queda en blanco y lo deja a medias. La perfección del remate delata." },
+];
+
+let order=[], idx=0, correct=0, machineSide='A', answered=false;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function show(id){['start','game','end'].forEach(s=>document.getElementById(s).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
+
+function startGame(){
+  order=shuffle([...Array(ROUNDS.length).keys()]);
+  idx=0;correct=0;
+  show('game');
+  render();
+}
+function render(){
+  answered=false;
+  const r=ROUNDS[order[idx]];
+  machineSide = Math.random()<0.5 ? 'A':'B';
+  document.getElementById('roundLbl').textContent=`Ronda ${idx+1} de ${order.length}`;
+  document.getElementById('scoreLbl').textContent=`Aciertos: ${correct}`;
+  document.getElementById('progBar').style.width=`${(idx/order.length)*100}%`;
+  document.getElementById('qText').textContent=r.q;
+  const aIsMachine = machineSide==='A';
+  document.getElementById('txtA').textContent = aIsMachine ? r.machine : r.human;
+  document.getElementById('txtB').textContent = aIsMachine ? r.human : r.machine;
+  ['A','B'].forEach(s=>{
+    document.getElementById('card'+s).className='ans';
+    document.getElementById('badge'+s).innerHTML='';
+    document.getElementById('pick'+s).classList.remove('hidden');
+  });
+  document.getElementById('banner').innerHTML='';
+  document.getElementById('tell').classList.add('hidden');
+  document.getElementById('nextBtn').classList.add('hidden');
+}
+function guess(side){
+  if(answered) return;
+  answered=true;
+  const r=ROUNDS[order[idx]];
+  const right = side===machineSide;
+  if(right) correct++;
+  ['A','B'].forEach(s=>{
+    document.getElementById('pick'+s).classList.add('hidden');
+    const isM = s===machineSide;
+    document.getElementById('card'+s).classList.add(isM?'reveal-m':'reveal-h');
+    document.getElementById('badge'+s).innerHTML = isM
+      ? '<span class="badge badge-m">🤖 LA MÁQUINA</span>'
+      : '<span class="badge badge-h">🧑 HUMANO</span>';
+  });
+  const banner=document.getElementById('banner');
+  banner.className='result-banner '+(right?'ok':'no');
+  banner.textContent = right ? '✔ ¡Correcto! Has desenmascarado a la máquina.'
+                             : '✘ ¡Te ha engañado! Esa era la persona.';
+  const tell=document.getElementById('tell');
+  tell.innerHTML='<b>¿Qué la delata?</b> '+r.tell;
+  tell.classList.remove('hidden');
+  document.getElementById('scoreLbl').textContent=`Aciertos: ${correct}`;
+  document.getElementById('nextBtn').classList.remove('hidden');
+}
+function nextRound(){
+  idx++;
+  if(idx>=order.length){ endGame(); }
+  else { render(); }
+}
+function endGame(){
+  show('end');
+  const n=order.length;
+  document.getElementById('finalScore').textContent=`${correct} / ${n}`;
+  const pct=correct/n;
+  let msg;
+  if(pct>=0.7) msg='¡Buen ojo de juez! Aun así, ha estado reñido: la máquina imita muy bien.';
+  else if(pct>=0.4) msg='La máquina te ha engañado varias veces… casi supera el test contigo.';
+  else msg='La máquina te ha engañado en más de la mitad de las rondas: ¡habría superado el test de Turing!';
+  document.getElementById('verdict').textContent=msg;
+  document.getElementById('progBar').style.width='100%';
+}
+function restart(){ show('start'); }
+</script>
+</body>
+</html>
