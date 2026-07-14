@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>De ELIZA a ChatGPT · Chatbots e innovación tecnológica</title>
+<style>
+  :root{
+    --ink:#0F172A; --muted:#475569; --soft:#64748B; --bg:#F8FAFC; --line:#E2E8F0; --card:#FFFFFF;
+    --e1:#475569; --e1b:#EEF2F6;
+    --e2:#0D9488; --e2b:#EFFCF9;
+    --e3:#7C3AED; --e3b:#F5F3FF;
+    --e4:#EA580C; --e4b:#FFF6EF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding:26px 16px}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{background:var(--ink);color:#fff;border-radius:18px;padding:30px 34px;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:rgba(234,88,12,.18)}
+  header h1{font-size:31px;font-weight:800;letter-spacing:-.5px;position:relative}
+  header p{color:#CBD5E1;font-size:15.5px;margin-top:8px;max-width:760px;position:relative}
+  .idea{margin-top:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 16px;font-size:14px;color:#E2E8F0;position:relative}
+  .idea b{color:#fff}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 6px}
+  .chip{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;color:var(--ink)}
+  .chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+  /* timeline */
+  .tl{position:relative;margin-top:18px;padding:10px 0}
+  .tl::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:3px;background:var(--line);transform:translateX(-50%);border-radius:3px}
+  .band{position:relative;text-align:center;margin:26px 0 18px;z-index:2}
+  .band span{display:inline-block;color:#fff;font-weight:700;font-size:13px;padding:8px 18px;border-radius:999px;box-shadow:0 4px 12px rgba(15,23,42,.14)}
+  .item{position:relative;width:50%;padding:0 40px 26px 0}
+  .item.r{margin-left:50%;padding:0 0 26px 40px}
+  .dot{position:absolute;top:20px;width:20px;height:20px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--line);z-index:2}
+  .item:not(.r) .dot{right:-10px}
+  .item.r .dot{left:-10px}
+  .card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:14px;padding:16px 18px;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+  .card .top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .yr{font-weight:800;font-size:13px;color:#fff;padding:4px 11px;border-radius:8px}
+  .ico{width:26px;height:26px;flex:0 0 26px;border-radius:7px;display:flex;align-items:center;justify-content:center}
+  .ico svg{width:16px;height:16px}
+  .card h3{font-size:16.5px;font-weight:800;line-height:1.25}
+  .card .d{font-size:13.7px;color:var(--muted);margin-top:2px}
+  .innov{margin-top:11px;border-radius:10px;padding:10px 12px;font-size:13.2px;display:flex;gap:9px;align-items:flex-start}
+  .innov svg{width:16px;height:16px;flex:0 0 16px;margin-top:1px}
+  .innov b{font-weight:800}
+  footer{margin-top:26px;background:var(--ink);color:#fff;border-radius:14px;padding:18px 22px;font-size:12.5px}
+  footer .src{color:#94A3B8;margin-top:8px;line-height:1.6}
+  .credit{text-align:center;color:var(--soft);font-size:12px;margin-top:14px}
+  @media(max-width:720px){
+    .tl::before{left:20px}
+    .item, .item.r{width:100%;margin-left:0;padding:0 0 24px 52px}
+    .item:not(.r) .dot, .item.r .dot{left:11px;right:auto}
+    .band{text-align:left;padding-left:6px}
+    header h1{font-size:25px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>De ELIZA a ChatGPT</h1>
+    <p>Una línea de tiempo de los chatbots y de las innovaciones tecnológicas que los hicieron posibles. Cada gran salto en las conversaciones con máquinas viene de un salto en la tecnología.</p>
+    <div class="idea"><b>La idea de partida (1950):</b> Alan Turing se pregunta «¿puede pensar una máquina?» y propone un juego para comprobarlo (el test de Turing). Es el punto de partida de todo lo que viene después.</div>
+  </header>
+
+  <div class="legend" id="legend"></div>
+  <div class="tl" id="tl"></div>
+
+  <footer>
+    Cómo leerla: cada tarjeta muestra un <b>chatbot o hito</b> y, debajo, la <b>innovación tecnológica</b> que lo hizo posible. Los colores marcan las cuatro grandes etapas de la IA.
+    <div class="src">Fuentes principales (consulta: julio de 2026): A. Turing, «Computing Machinery and Intelligence» (1950); Krizhevsky, Sutskever y Hinton, «AlexNet / ImageNet» (2012); Vaswani et al., «Attention Is All You Need» (Transformer, 2017); Ouyang et al., «InstructGPT / RLHF» (2022); Wikipedia y páginas oficiales de OpenAI, Google y Anthropic.</div>
+  </footer>
+  <div class="credit">Creado por Susana Oubiña Falcón y Claude Opus 4.8 · Material educativo para el aula de Tecnología e Inteligencia Artificial</div>
+</div>
+
+<script>
+const ERAS = {
+  e1:{name:"Reglas escritas a mano (1950–2010)", c:"var(--e1)", t:"var(--e1b)"},
+  e2:{name:"Estadística, voz y datos (2011)", c:"var(--e2)", t:"var(--e2b)"},
+  e3:{name:"Aprendizaje profundo y GPUs (2012–2016)", c:"var(--e3)", t:"var(--e3b)"},
+  e4:{name:"Transformers y grandes modelos (2017–hoy)", c:"var(--e4)", t:"var(--e4b)"}
+};
+const BOT = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="3"/><path d="M8 18l-2 3v-3"/><circle cx="9" cy="12" r="1.2" fill="#fff" stroke="none"/><circle cx="15" cy="12" r="1.2" fill="#fff" stroke="none"/></svg>';
+const TECH = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>';
+const BULB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c.7.7 1 1.5 1 2h6c0-.5.3-1.3 1-2a6 6 0 0 0-4-10z"/></svg>';
+
+const DATA = [
+  {y:"1966", era:"e1", type:"bot", t:"ELIZA", d:"El primer chatbot del mundo; imitaba a una psicoterapeuta.", i:"Coincidencia de patrones: responde según palabras clave, con reglas fijas. No aprende."},
+  {y:"1972", era:"e1", type:"bot", t:"PARRY", d:"Simulaba a una persona con paranoia y engañaba a psiquiatras.", i:"Añade un modelo de estados emocionales: una «personalidad» basada en reglas."},
+  {y:"1984", era:"e1", type:"bot", t:"RACTER", d:"Generaba prosa y hasta «escribió» un libro publicado en 1984.", i:"Gramáticas y plantillas combinadas con azar para crear frases."},
+  {y:"1988", era:"e1", type:"bot", t:"Jabberwacky", d:"Charlar por diversión (su heredero, Cleverbot, llega en 2008).", i:"Aprende reutilizando conversaciones anteriores de personas reales."},
+  {y:"1995", era:"e1", type:"bot", t:"A.L.I.C.E.", d:"Conversaba de forma más natural que ELIZA.", i:"El lenguaje AIML, con miles de patrones, impulsado por el auge de internet."},
+  {y:"2011", era:"e2", type:"bot", t:"Siri y Watson", d:"El asistente de voz de Apple y el superordenador de IBM que ganó un concurso.", i:"Reconocimiento de voz + procesamiento del lenguaje estadístico + big data."},
+  {y:"2012", era:"e3", type:"tech", t:"El gran salto: aprendizaje profundo", d:"La red AlexNet gana el concurso ImageNet por goleada.", i:"Redes neuronales profundas entrenadas con tarjetas gráficas (GPU) y grandes datos. Aquí despega la IA moderna."},
+  {y:"2014", era:"e3", type:"tech", t:"La IA aprende el lenguaje", d:"Redes que traducen y generan texto; también nacen las GAN. (Eugene Goostman «engaña» en un test de Turing.)", i:"Redes neuronales aplicadas al lenguaje (seq2seq) y representación de palabras."},
+  {y:"2017", era:"e4", type:"tech", t:"El Transformer", d:"Google publica «Attention Is All You Need».", i:"La arquitectura Transformer (mecanismo de «atención»): la base de TODOS los chatbots modernos."},
+  {y:"2018", era:"e4", type:"tech", t:"BERT y GPT", d:"Modelos que se preentrenan leyendo enormes cantidades de texto. (Google Duplex llama por teléfono como un humano.)", i:"Transferencia de aprendizaje: preentrenar con mucho texto y luego adaptar a cada tarea."},
+  {y:"2020", era:"e4", type:"tech", t:"GPT-3", d:"Un modelo de lenguaje gigantesco (175.000 millones de parámetros).", i:"El escalado: más datos y más tamaño = mucha más capacidad."},
+  {y:"2022", era:"e4", type:"bot", t:"ChatGPT", d:"El chatbot que lo cambió todo: 100 millones de usuarios en 2 meses.", i:"RLHF (aprendizaje con feedback humano): hace que el modelo siga instrucciones y sea conversacional."},
+  {y:"2023", era:"e4", type:"bot", t:"GPT-4", d:"Entiende a la vez texto e imágenes.", i:"Multimodalidad: un mismo modelo maneja varios tipos de información."},
+  {y:"2025–26", era:"e4", type:"bot", t:"Modelos que razonan y agentes", d:"IA que «piensa paso a paso» y agentes que hacen tareas; voz y vídeo (GPT-5, Gemini, Claude).", i:"Razonamiento entrenado (cadena de pensamiento) y agentes multimodales."}
+];
+
+// legend
+const leg = document.getElementById('legend');
+Object.values(ERAS).forEach(e=>{
+  const c=document.createElement('div'); c.className='chip';
+  c.innerHTML='<i style="background:'+e.c+'"></i>'+e.name; leg.appendChild(c);
+});
+
+// timeline
+const tl = document.getElementById('tl');
+let curEra=null, count=0;
+DATA.forEach(m=>{
+  const E=ERAS[m.era];
+  if(m.era!==curEra){
+    curEra=m.era;
+    const b=document.createElement('div'); b.className='band';
+    b.innerHTML='<span style="background:'+E.c+'">'+E.name+'</span>';
+    tl.appendChild(b);
+  }
+  const it=document.createElement('div');
+  it.className='item'+(count%2?' r':'');  count++;
+  it.innerHTML =
+    '<div class="dot" style="background:'+E.c+'"></div>'+
+    '<div class="card" style="border-top-color:'+E.c+'">'+
+      '<div class="top">'+
+        '<span class="ico" style="background:'+E.c+'">'+(m.type==='bot'?BOT:TECH)+'</span>'+
+        '<span class="yr" style="background:'+E.c+'">'+m.y+'</span>'+
+        '<h3>'+m.t+'</h3>'+
+      '</div>'+
+      '<div class="d">'+m.d+'</div>'+
+      '<div class="innov" style="background:'+E.t+';color:'+E.c+'">'+BULB+
+        '<div style="color:var(--ink)"><b style="color:'+E.c+'">Innovación tecnológica: </b>'+m.i+'</div>'+
+      '</div>'+
+    '</div>';
+  tl.appendChild(it);
+});
+</script>
+</body>
+</html>
